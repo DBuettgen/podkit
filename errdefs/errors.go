@@ -51,3 +51,7 @@ func IsSystem(err error) bool {
 	status := e.HTTPStatusCode()
 	return status >= 500 && status < 600
 }
+
+func IsNotModified(err error) bool {
+	return hasStatus(err, 304)
+}

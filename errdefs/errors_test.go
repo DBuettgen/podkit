@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/dbuettgen/podkit/client"
+	"github.com/dbuettgen/podkit"
 	"github.com/dbuettgen/podkit/errdefs"
 )
 
@@ -48,6 +48,12 @@ func TestErrorClassification(t *testing.T) {
 			true,
 		},
 		{
+			"not modified",
+			errdefs.IsNotModified,
+			http.StatusNotModified,
+			true,
+		},
+		{
 			"internal server error",
 			errdefs.IsSystem,
 			http.StatusInternalServerError,
@@ -77,28 +83,59 @@ func TestErrorClassification(t *testing.T) {
 			http.StatusOK,
 			false,
 		},
+		{
+			"not a not modified error",
+			errdefs.IsNotModified,
+			http.StatusNotFound,
+			false,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := &client.APIError{
+			err := &podkit.APIError{
 				StatusCode: tt.code,
 			}
 
 			if got := tt.check(err); got != tt.want {
-				t.Errorf("classification = %v, want %v", got, tt.want)
+				t.Errorf(
+					"classification = %v, want %v",
+					got,
+					tt.want,
+				)
 			}
 		})
 	}
 }
 
 func TestWrappedError(t *testing.T) {
-	err := fmt.Errorf("container inspect: %w", &client.APIError{
-		StatusCode: http.StatusNotFound,
-	})
+	tests := []struct {
+		name  string
+		check func(error) bool
+		code  int
+	}{
+		{
+			"not found",
+			errdefs.IsNotFound,
+			http.StatusNotFound,
+		},
+		{
+			"not modified",
+			errdefs.IsNotModified,
+			http.StatusNotModified,
+		},
+	}
 
-	if !errdefs.IsNotFound(err) {
-		t.Error("wrapped error was not classified")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := fmt.Errorf("container operation: %w", &podkit.APIError{
+				StatusCode: tt.code,
+			})
+
+			if !tt.check(err) {
+				t.Error("wrapped error was not classified")
+			}
+		})
 	}
 }
 
@@ -112,6 +149,7 @@ func TestUnclassifiedErrors(t *testing.T) {
 		{"unauthorized", errdefs.IsUnauthorized},
 		{"forbidden", errdefs.IsForbidden},
 		{"invalid parameter", errdefs.IsInvalidParameter},
+		{"not modified", errdefs.IsNotModified},
 		{"system", errdefs.IsSystem},
 	}
 
