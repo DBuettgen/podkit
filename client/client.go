@@ -4,10 +4,12 @@ import (
 	"net/http"
 	"net/url"
 	"sync"
+
+	"github.com/dbuettgen/podkit/internal/socket"
 )
 
 const (
-	DefaultHost       = "unix:///run/podman/podman.sock"
+	DefaultHost       = "unix://" + socket.DefaultPath
 	DefaultAPIVersion = "5.0.0"
 )
 
@@ -30,7 +32,6 @@ type Client struct {
 // New creates a new Podman API client.
 func New(opts ...Option) (*Client, error) {
 	c := &Client{
-		host:    DefaultHost,
 		version: DefaultAPIVersion,
 	}
 
@@ -38,6 +39,10 @@ func New(opts ...Option) (*Client, error) {
 		if err := opt(c); err != nil {
 			return nil, err
 		}
+	}
+
+	if c.host == "" {
+		c.host = socket.Discover()
 	}
 
 	if err := c.configureTransport(); err != nil {

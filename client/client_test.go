@@ -1,6 +1,10 @@
 package client
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/dbuettgen/podkit/internal/socket"
+)
 
 func TestNew(t *testing.T) {
 	cli, err := New()
@@ -9,8 +13,8 @@ func TestNew(t *testing.T) {
 	}
 	defer cli.Close()
 
-	if got := cli.Host(); got != DefaultHost {
-		t.Errorf("Host() = %q, want %q", got, DefaultHost)
+	if got, want := cli.Host(), socket.Discover(); got != want {
+		t.Errorf("Host() = %q, want %q", got, want)
 	}
 
 	if got := cli.ClientVersion(); got != DefaultAPIVersion {
@@ -26,6 +30,20 @@ func TestNewInvalidHost(t *testing.T) {
 	_, err := New(WithHost("invalid://localhost"))
 	if err == nil {
 		t.Fatal("expected an error for unsupported scheme")
+	}
+}
+
+func TestNewExplicitHost(t *testing.T) {
+	const host = "unix:///tmp/custom-podman.sock"
+
+	cli, err := New(WithHost(host))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cli.Close()
+
+	if got := cli.Host(); got != host {
+		t.Errorf("Host() = %q, want %q", got, host)
 	}
 }
 
