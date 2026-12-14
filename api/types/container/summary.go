@@ -34,11 +34,11 @@ type Summary struct {
 
 // PortMapping describes a container port mapping.
 type PortMapping struct {
-	HostIP        string `json:"host_ip"`
-	HostPort      uint16 `json:"host_port"`
+	HostIP        string `json:"host_ip,omitempty"`
+	HostPort      uint16 `json:"host_port,omitempty"`
 	ContainerPort uint16 `json:"container_port"`
-	Protocol      string `json:"protocol"`
-	Range         uint16 `json:"range"`
+	Protocol      string `json:"protocol,omitempty"`
+	Range         uint16 `json:"range,omitempty"`
 }
 
 // Size describes container filesystem usage in bytes.
