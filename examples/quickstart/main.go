@@ -6,7 +6,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/dbuettgen/podkit/client"
+	"github.com/dbuettgen/podkit"
 )
 
 func main() {
@@ -16,9 +16,9 @@ func main() {
 	)
 	defer cancel()
 
-	cli, err := client.New(
-		client.FromEnv,
-		client.WithAPIVersionNegotiation(),
+	cli, err := podkit.New(
+		podkit.FromEnv,
+		podkit.WithAPIVersionNegotiation(),
 	)
 	if err != nil {
 		log.Fatal(err)
