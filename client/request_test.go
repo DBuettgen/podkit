@@ -288,3 +288,40 @@ func TestRequestAutomaticNegotiation(t *testing.T) {
 		t.Errorf("unexpected version: %q", got)
 	}
 }
+
+func TestRequestEscapedPath(t *testing.T) {
+	const want = "/v5.0.0/libpod/images/docker.io%2Flibrary%2Fnginx:alpine/json"
+
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			if got := r.URL.EscapedPath(); got != want {
+				t.Errorf("path = %q, want %q", got, want)
+			}
+
+			w.WriteHeader(http.StatusOK)
+		},
+	))
+	defer server.Close()
+
+	c, err := New(
+		WithHost(server.URL),
+		WithVersion("5.0.0"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+
+	path := "/libpod/images/" +
+		escapePath("docker.io/library/nginx:alpine") +
+		"/json"
+
+	resp, err := c.get(context.Background(), path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := closeResponse(resp); err != nil {
+		t.Fatal(err)
+	}
+}
