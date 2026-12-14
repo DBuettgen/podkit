@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/dbuettgen/podkit/api/version"
 )
 
 // Option configures a Client.
@@ -23,17 +25,14 @@ func WithHost(host string) Option {
 }
 
 // WithVersion sets a fixed API version.
-func WithVersion(version string) Option {
+func WithVersion(value string) Option {
 	return func(c *Client) error {
-		version = strings.TrimPrefix(
-			strings.TrimSpace(version), "v",
-		)
-
-		if version == "" {
-			return fmt.Errorf("API version must not be empty")
+		v, err := version.Parse(value)
+		if err != nil {
+			return err
 		}
 
-		c.version = version
+		c.version = v.String()
 		c.manualVersion = true
 
 		return nil

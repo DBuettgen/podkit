@@ -3,7 +3,8 @@ package client
 import (
 	"context"
 	"fmt"
-	"strings"
+
+	"github.com/dbuettgen/podkit/api/version"
 )
 
 // NegotiateAPIVersion selects the native API version advertised
@@ -21,16 +22,16 @@ func (c *Client) NegotiateAPIVersion(ctx context.Context) error {
 		return fmt.Errorf("negotiate API version: %w", err)
 	}
 
-	version := strings.TrimPrefix(
-		strings.TrimSpace(ping.LibpodAPIVersion),
-		"v",
-	)
-
-	if version == "" {
+	if ping.LibpodAPIVersion == "" {
 		return fmt.Errorf("server did not advertise a Libpod API version")
 	}
 
-	c.version = version
+	v, err := version.Parse(ping.LibpodAPIVersion)
+	if err != nil {
+		return fmt.Errorf("negotiate API version: %w", err)
+	}
+
+	c.version = v.String()
 	c.negotiated = true
 
 	return nil

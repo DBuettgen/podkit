@@ -84,3 +84,31 @@ func TestNegotiateMissingVersion(t *testing.T) {
 		t.Fatal("expected an error for missing Libpod API version")
 	}
 }
+
+func TestNegotiateInvalidVersion(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Libpod-API-Version", "invalid")
+			w.WriteHeader(http.StatusOK)
+		},
+	))
+	defer server.Close()
+
+	cli, err := New(WithHost(server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cli.Close()
+
+	if err := cli.NegotiateAPIVersion(context.Background()); err == nil {
+		t.Fatal("expected an error for invalid API version")
+	}
+
+	if got := cli.ClientVersion(); got != DefaultAPIVersion {
+		t.Errorf("ClientVersion() = %q, want %q", got, DefaultAPIVersion)
+	}
+
+	if cli.negotiated {
+		t.Error("failed negotiation was marked as successful")
+	}
+}

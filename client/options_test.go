@@ -99,3 +99,20 @@ func TestInvalidOptions(t *testing.T) {
 		})
 	}
 }
+
+func TestWithInvalidVersion(t *testing.T) {
+	tests := []string{
+		"invalid",
+		"6.2",
+		"6.2.1.0",
+		"-6.2.1",
+	}
+
+	for _, value := range tests {
+		t.Run(value, func(t *testing.T) {
+			if _, err := New(WithVersion(value)); err == nil {
+				t.Errorf("expected an error for %q", value)
+			}
+		})
+	}
+}
