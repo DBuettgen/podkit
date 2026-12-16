@@ -160,3 +160,194 @@ func TestPushStreamMalformedJSON(t *testing.T) {
 		t.Fatal("expected decoding error, not incomplete push")
 	}
 }
+
+func TestPushStreamUnknownFields(t *testing.T) {
+	body := strings.Join([]string{
+		`{"stream":"Copying blob\n","futureField":true}`,
+		`{"manifestdigest":"` + testPushDigest + `"}`,
+	}, "\n")
+
+	stream := newPushStream(
+		io.NopCloser(strings.NewReader(body)),
+	)
+	defer stream.Close()
+
+	report, err := stream.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if report.Stream != "Copying blob\n" {
+		t.Errorf("unexpected report: %+v", report)
+	}
+
+	assertPushCompletion(t, stream)
+}
+
+func TestPushStreamInvalidReports(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+	}{
+		{
+			name: "array",
+			body: `[]`,
+		},
+		{
+			name: "string",
+			body: `"invalid"`,
+		},
+		{
+			name: "invalid stream field",
+			body: `{"stream":123}`,
+		},
+		{
+			name: "invalid digest field",
+			body: `{"manifestdigest":true}`,
+		},
+		{
+			name: "invalid error field",
+			body: `{"error":[]}`,
+		},
+		{
+			name: "truncated report",
+			body: `{"manifestdigest":"sha256:`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := newPushStream(
+				io.NopCloser(strings.NewReader(tt.body)),
+			)
+			defer stream.Close()
+
+			_, err := stream.Next()
+
+			if err == nil {
+				t.Fatal("expected decoding error")
+			}
+
+			if errors.Is(err, io.EOF) {
+				t.Fatal("invalid report must not return EOF")
+			}
+
+			if errors.Is(err, ErrIncompletePush) {
+				t.Fatal("expected decoding error")
+			}
+		})
+	}
+}
+
+func TestPushStreamRepeatedTerminalError(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+	}{
+		{
+			name: "server error",
+			body: `{"error":"push failed"}`,
+		},
+		{
+			name: "incomplete stream",
+			body: "",
+		},
+		{
+			name: "decoding error",
+			body: `{"stream":`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := newPushStream(
+				io.NopCloser(strings.NewReader(tt.body)),
+			)
+			defer stream.Close()
+
+			_, first := stream.Next()
+
+			if first == nil {
+				t.Fatal("expected terminal error")
+			}
+
+			_, second := stream.Next()
+
+			if first != second {
+				t.Errorf(
+					"terminal error changed: %v != %v",
+					first,
+					second,
+				)
+			}
+		})
+	}
+}
+
+func TestPushStreamErrorTakesPrecedence(t *testing.T) {
+	body := `{"manifestdigest":"` + testPushDigest +
+		`","error":"push failed"}`
+
+	stream := newPushStream(
+		io.NopCloser(strings.NewReader(body)),
+	)
+	defer stream.Close()
+
+	_, err := stream.Next()
+
+	var pushErr *PushError
+
+	if !errors.As(err, &pushErr) {
+		t.Fatalf("expected PushError, got %v", err)
+	}
+
+	if got := pushErr.Error(); got != "image push: push failed" {
+		t.Errorf("unexpected error message: %q", got)
+	}
+}
+
+func TestPushStreamClose(t *testing.T) {
+	body := &pushTestReadCloser{
+		Reader: strings.NewReader(""),
+	}
+
+	stream := newPushStream(body)
+
+	if body.closed {
+		t.Fatal("body closed prematurely")
+	}
+
+	if err := stream.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if !body.closed {
+		t.Fatal("response body was not closed")
+	}
+}
+
+func TestPushStreamCloseError(t *testing.T) {
+	want := errors.New("close failed")
+
+	body := &pushTestReadCloser{
+		Reader:   strings.NewReader(""),
+		closeErr: want,
+	}
+
+	stream := newPushStream(body)
+
+	if err := stream.Close(); !errors.Is(err, want) {
+		t.Fatalf("expected close error, got %v", err)
+	}
+}
+
+type pushTestReadCloser struct {
+	io.Reader
+	closed   bool
+	closeErr error
+}
+
+func (r *pushTestReadCloser) Close() error {
+	r.closed = true
+	return r.closeErr
+}
