@@ -1,4 +1,4 @@
-package client
+package containers
 
 import (
 	"context"
@@ -6,11 +6,12 @@ import (
 	"strings"
 
 	"github.com/dbuettgen/podkit/api/types/container"
+	"github.com/dbuettgen/podkit/internal/apiclient"
 	"github.com/dbuettgen/podkit/internal/query"
 )
 
-// ContainerTop returns the processes running inside a container.
-func (c *Client) ContainerTop(
+// Top returns the processes running inside a container.
+func (c *Client) Top(
 	ctx context.Context,
 	id string,
 	opts container.TopOptions,
@@ -26,17 +27,17 @@ func (c *Client) ContainerTop(
 	)
 
 	path := "/libpod/containers/" +
-		escapePath(id) +
+		apiclient.EscapePath(id) +
 		"/top"
 
-	resp, err := c.get(ctx, path, q)
+	resp, err := c.backend.Get(ctx, path, q)
 	if err != nil {
 		return container.TopResponse{}, err
 	}
 
 	var result container.TopResponse
 
-	if err := decodeResponse(resp, &result); err != nil {
+	if err := c.backend.DecodeResponse(resp, &result); err != nil {
 		return container.TopResponse{}, err
 	}
 

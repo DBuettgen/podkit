@@ -1,4 +1,4 @@
-package client
+package containers
 
 import (
 	"context"
@@ -6,12 +6,13 @@ import (
 	"net/url"
 
 	"github.com/dbuettgen/podkit/api/types/container"
+	"github.com/dbuettgen/podkit/internal/apiclient"
 	"github.com/dbuettgen/podkit/internal/query"
 )
 
-// ContainerLogs returns the raw container log stream.
+// Logs returns the raw container log stream.
 // The caller must close the returned stream.
-func (c *Client) ContainerLogs(
+func (c *Client) Logs(
 	ctx context.Context,
 	id string,
 	opts container.LogsOptions,
@@ -27,14 +28,14 @@ func (c *Client) ContainerLogs(
 	query.SetString(q, "since", opts.Since)
 	query.SetString(q, "until", opts.Until)
 
-	path := "/libpod/containers/" + escapePath(id) + "/logs"
+	path := "/libpod/containers/" + apiclient.EscapePath(id) + "/logs"
 
-	resp, err := c.get(ctx, path, q)
+	resp, err := c.backend.Get(ctx, path, q)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := checkResponse(resp); err != nil {
+	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
 
