@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"github.com/dbuettgen/podkit/api/types/container"
+	"github.com/dbuettgen/podkit/client/containers"
 )
 
 // CreateContainer creates a container without starting it.
@@ -172,4 +173,37 @@ func (c *Client) ContainerHealthCheck(
 	id string,
 ) (container.HealthCheckResult, error) {
 	return c.Containers().HealthCheck(ctx, id)
+}
+
+// StatsStream reads sequential container statistics reports.
+// Next must not be called concurrently.
+type StatsStream struct {
+	stream *containers.StatsStream
+}
+
+// Next reads the next statistics report.
+// It returns io.EOF when the stream is exhausted.
+func (s *StatsStream) Next() (container.StatsReport, error) {
+	return s.stream.Next()
+}
+
+// Close closes the underlying statistics stream.
+func (s *StatsStream) Close() error {
+	return s.stream.Close()
+}
+
+// ContainerStats opens a stream of native container statistics.
+// The caller must close the returned stream.
+func (c *Client) ContainerStats(
+	ctx context.Context,
+	opts container.StatsOptions,
+) (*StatsStream, error) {
+	stream, err := c.Containers().Stats(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+
+	return &StatsStream{
+		stream: stream,
+	}, nil
 }

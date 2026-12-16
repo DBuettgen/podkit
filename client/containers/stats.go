@@ -1,4 +1,4 @@
-package client
+package containers
 
 import (
 	"bytes"
@@ -60,9 +60,9 @@ func statsReportError(raw json.RawMessage) error {
 	return fmt.Errorf("container stats: %s", raw)
 }
 
-// ContainerStats opens a stream of native container statistics.
+// Stats opens a stream of native container statistics.
 // The caller must close the returned stream.
-func (c *Client) ContainerStats(
+func (c *Client) Stats(
 	ctx context.Context,
 	opts container.StatsOptions,
 ) (*StatsStream, error) {
@@ -82,7 +82,7 @@ func (c *Client) ContainerStats(
 		query.SetInt(q, "interval", opts.Interval)
 	}
 
-	resp, err := c.get(
+	resp, err := c.backend.Get(
 		ctx,
 		"/libpod/containers/stats",
 		q,
@@ -91,7 +91,7 @@ func (c *Client) ContainerStats(
 		return nil, err
 	}
 
-	if err := checkResponse(resp); err != nil {
+	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
 
