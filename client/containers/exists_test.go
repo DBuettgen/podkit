@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"context"
@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestContainerExists(t *testing.T) {
@@ -105,9 +107,9 @@ func TestContainerExists(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -150,7 +152,7 @@ func TestContainerExistsCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +185,7 @@ func TestContainerExistsConnectionError(t *testing.T) {
 	host := server.URL
 	server.Close()
 
-	c, err := New(WithHost(host))
+	c, err := client.New(client.WithHost(host))
 	if err != nil {
 		t.Fatal(err)
 	}

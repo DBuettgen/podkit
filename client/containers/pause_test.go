@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"context"
@@ -9,9 +9,11 @@ import (
 	"testing"
 
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
-func TestUnpauseContainer(t *testing.T) {
+func TestPauseContainer(t *testing.T) {
 	tests := []struct {
 		name   string
 		status int
@@ -46,7 +48,7 @@ func TestUnpauseContainer(t *testing.T) {
 						t.Errorf("method = %q, want POST", r.Method)
 					}
 
-					want := "/v5.0.0/libpod/containers/web/unpause"
+					want := "/v5.0.0/libpod/containers/web/pause"
 
 					if r.URL.Path != want {
 						t.Errorf("path = %q, want %q", r.URL.Path, want)
@@ -59,22 +61,22 @@ func TestUnpauseContainer(t *testing.T) {
 					w.WriteHeader(tt.status)
 
 					if tt.status >= 400 {
-						fmt.Fprint(w, `{"message":"unpause failed"}`)
+						fmt.Fprint(w, `{"message":"pause failed"}`)
 					}
 				},
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer c.Close()
 
-			err = c.UnpauseContainer(context.Background(), "web")
+			err = c.PauseContainer(context.Background(), "web")
 
 			if tt.check == nil {
 				if err != nil {
@@ -90,7 +92,7 @@ func TestUnpauseContainer(t *testing.T) {
 	}
 }
 
-func TestUnpauseContainerCanceled(t *testing.T) {
+func TestPauseContainerCanceled(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			t.Error("unexpected request")
@@ -98,7 +100,7 @@ func TestUnpauseContainerCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +109,7 @@ func TestUnpauseContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.UnpauseContainer(ctx, "web")
+	err = c.PauseContainer(ctx, "web")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

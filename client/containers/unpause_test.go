@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"context"
@@ -8,38 +8,19 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dbuettgen/podkit/api/types/container"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
-func TestKillContainer(t *testing.T) {
+func TestUnpauseContainer(t *testing.T) {
 	tests := []struct {
 		name   string
-		signal string
-		query  string
 		status int
 		check  func(error) bool
 	}{
 		{
-			name:   "default signal",
-			status: http.StatusNoContent,
-		},
-		{
-			name:   "SIGTERM",
-			signal: "SIGTERM",
-			query:  "signal=SIGTERM",
-			status: http.StatusNoContent,
-		},
-		{
-			name:   "SIGKILL",
-			signal: "SIGKILL",
-			query:  "signal=SIGKILL",
-			status: http.StatusNoContent,
-		},
-		{
-			name:   "numeric signal",
-			signal: "15",
-			query:  "signal=15",
+			name:   "success",
 			status: http.StatusNoContent,
 		},
 		{
@@ -48,11 +29,9 @@ func TestKillContainer(t *testing.T) {
 			check:  errdefs.IsNotFound,
 		},
 		{
-			name:   "invalid signal",
-			signal: "INVALID",
-			query:  "signal=INVALID",
-			status: http.StatusBadRequest,
-			check:  errdefs.IsInvalidParameter,
+			name:   "conflict",
+			status: http.StatusConflict,
+			check:  errdefs.IsConflict,
 		},
 		{
 			name:   "system error",
@@ -69,45 +48,35 @@ func TestKillContainer(t *testing.T) {
 						t.Errorf("method = %q, want POST", r.Method)
 					}
 
-					want := "/v5.0.0/libpod/containers/web/kill"
+					want := "/v5.0.0/libpod/containers/web/unpause"
 
 					if r.URL.Path != want {
 						t.Errorf("path = %q, want %q", r.URL.Path, want)
 					}
 
-					if r.URL.RawQuery != tt.query {
-						t.Errorf(
-							"query = %q, want %q",
-							r.URL.RawQuery,
-							tt.query,
-						)
+					if r.URL.RawQuery != "" {
+						t.Errorf("unexpected query: %s", r.URL.RawQuery)
 					}
 
 					w.WriteHeader(tt.status)
 
 					if tt.status >= 400 {
-						fmt.Fprint(w, `{"message":"kill failed"}`)
+						fmt.Fprint(w, `{"message":"unpause failed"}`)
 					}
 				},
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer c.Close()
 
-			err = c.KillContainer(
-				context.Background(),
-				"web",
-				container.KillOptions{
-					Signal: tt.signal,
-				},
-			)
+			err = c.UnpauseContainer(context.Background(), "web")
 
 			if tt.check == nil {
 				if err != nil {
@@ -123,7 +92,7 @@ func TestKillContainer(t *testing.T) {
 	}
 }
 
-func TestKillContainerCanceled(t *testing.T) {
+func TestUnpauseContainerCanceled(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			t.Error("unexpected request")
@@ -131,7 +100,7 @@ func TestKillContainerCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,11 +109,7 @@ func TestKillContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.KillContainer(
-		ctx,
-		"web",
-		container.KillOptions{},
-	)
+	err = c.UnpauseContainer(ctx, "web")
 
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)

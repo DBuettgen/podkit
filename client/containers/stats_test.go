@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"context"
@@ -12,6 +12,8 @@ import (
 
 	"github.com/dbuettgen/podkit/api/types/container"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestContainerStats(t *testing.T) {
@@ -130,9 +132,9 @@ func TestContainerStats(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -253,7 +255,7 @@ func TestContainerStatsMultipleContainers(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -296,7 +298,7 @@ func TestContainerStatsEmptyReport(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -358,7 +360,7 @@ func TestContainerStatsAPIErrors(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -409,7 +411,7 @@ func TestContainerStatsReportError(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -449,7 +451,7 @@ func TestContainerStatsInvalidJSON(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -479,7 +481,7 @@ func TestContainerStatsInvalidInterval(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -510,7 +512,7 @@ func TestContainerStatsCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -560,7 +562,7 @@ func TestContainerStatsStreaming(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -624,7 +626,7 @@ func TestContainerStatsCancelInFlight(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -676,7 +678,7 @@ func TestContainerStatsClose(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}

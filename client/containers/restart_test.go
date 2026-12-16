@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"context"
@@ -10,11 +10,13 @@ import (
 
 	"github.com/dbuettgen/podkit/api/types/container"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
-func TestStopContainer(t *testing.T) {
+func TestRestartContainer(t *testing.T) {
 	zero := uint64(0)
-	ten := uint64(10)
+	five := uint64(5)
 
 	tests := []struct {
 		name    string
@@ -31,8 +33,8 @@ func TestStopContainer(t *testing.T) {
 		},
 		{
 			name:    "custom timeout",
-			timeout: &ten,
-			query:   "t=10",
+			timeout: &five,
+			query:   "t=5",
 		},
 	}
 
@@ -44,7 +46,7 @@ func TestStopContainer(t *testing.T) {
 						t.Errorf("method = %q, want POST", r.Method)
 					}
 
-					want := "/v5.0.0/libpod/containers/web/stop"
+					want := "/v5.0.0/libpod/containers/web/restart"
 
 					if r.URL.Path != want {
 						t.Errorf("path = %q, want %q", r.URL.Path, want)
@@ -63,19 +65,19 @@ func TestStopContainer(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer c.Close()
 
-			err = c.StopContainer(
+			err = c.RestartContainer(
 				context.Background(),
 				"web",
-				container.StopOptions{
+				container.RestartOptions{
 					Timeout: tt.timeout,
 				},
 			)
@@ -86,7 +88,7 @@ func TestStopContainer(t *testing.T) {
 	}
 }
 
-func TestStopContainerNotFound(t *testing.T) {
+func TestRestartContainerNotFound(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNotFound)
@@ -95,16 +97,16 @@ func TestStopContainerNotFound(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
 
-	err = c.StopContainer(
+	err = c.RestartContainer(
 		context.Background(),
 		"missing",
-		container.StopOptions{},
+		container.RestartOptions{},
 	)
 
 	if !errdefs.IsNotFound(err) {
@@ -112,32 +114,33 @@ func TestStopContainerNotFound(t *testing.T) {
 	}
 }
 
-func TestStopContainerNotModified(t *testing.T) {
+func TestRestartContainerSystemError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusNotModified)
+			w.WriteHeader(http.StatusInternalServerError)
+			fmt.Fprint(w, `{"message":"restart failed"}`)
 		},
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
 
-	err = c.StopContainer(
+	err = c.RestartContainer(
 		context.Background(),
 		"web",
-		container.StopOptions{},
+		container.RestartOptions{},
 	)
 
-	if !errdefs.IsNotModified(err) {
-		t.Errorf("expected not modified error, got %v", err)
+	if !errdefs.IsSystem(err) {
+		t.Errorf("expected system error, got %v", err)
 	}
 }
 
-func TestStopContainerCanceled(t *testing.T) {
+func TestRestartContainerCanceled(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
 			t.Error("unexpected request")
@@ -145,7 +148,7 @@ func TestStopContainerCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,10 +157,10 @@ func TestStopContainerCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
-	err = c.StopContainer(
+	err = c.RestartContainer(
 		ctx,
 		"web",
-		container.StopOptions{},
+		container.RestartOptions{},
 	)
 
 	if !errors.Is(err, context.Canceled) {

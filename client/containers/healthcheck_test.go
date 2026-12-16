@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"context"
@@ -12,6 +12,8 @@ import (
 
 	"github.com/dbuettgen/podkit/api/types/container"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestContainerHealthCheck(t *testing.T) {
@@ -140,9 +142,9 @@ func TestContainerHealthCheck(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -195,7 +197,7 @@ func TestContainerHealthCheckLogs(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -314,7 +316,7 @@ func TestContainerHealthCheckAPIErrors(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -374,7 +376,7 @@ func TestContainerHealthCheckInvalidJSON(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -410,7 +412,7 @@ func TestContainerHealthCheckCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -453,7 +455,7 @@ func TestContainerHealthCheckCancelInFlight(t *testing.T) {
 	defer server.Close()
 	defer close(release)
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}

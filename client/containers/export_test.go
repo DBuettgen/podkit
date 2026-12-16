@@ -1,4 +1,4 @@
-package client
+package containers_test
 
 import (
 	"archive/tar"
@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func makeExportArchive(t *testing.T) []byte {
@@ -104,9 +106,9 @@ func TestContainerExport(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(
-		WithHost(server.URL),
-		WithVersion("5.0.0"),
+	c, err := client.New(
+		client.WithHost(server.URL),
+		client.WithVersion("5.0.0"),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -147,7 +149,7 @@ func TestContainerExportArchive(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -247,7 +249,7 @@ func TestContainerExportAPIErrors(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -278,7 +280,7 @@ func TestContainerExportCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -329,7 +331,7 @@ func TestContainerExportStreaming(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -387,7 +389,7 @@ func TestContainerExportCancelInFlight(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -445,7 +447,7 @@ func TestContainerExportClose(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -501,7 +503,7 @@ func TestContainerExportTruncatedResponse(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
