@@ -1,4 +1,4 @@
-package client
+package images
 
 import (
 	"context"
@@ -15,10 +15,10 @@ import (
 	"github.com/dbuettgen/podkit/pkg/jsonstream"
 )
 
-// PullImage starts pulling an image and returns its progress stream.
+// Pull starts pulling an image and returns its progress stream.
 // The caller must consume and close the returned stream.
 // The context controls the lifetime of the HTTP request and stream.
-func (c *Client) PullImage(
+func (c *Client) Pull(
 	ctx context.Context,
 	reference string,
 	opts image.PullOptions,
@@ -61,7 +61,7 @@ func (c *Client) PullImage(
 		headers.Set(registryauth.HeaderName, auth)
 	}
 
-	resp, err := c.doRequest(
+	resp, err := c.backend.DoRequest(
 		ctx,
 		http.MethodPost,
 		"/libpod/images/pull",
@@ -74,7 +74,7 @@ func (c *Client) PullImage(
 		return nil, err
 	}
 
-	if err := checkResponse(resp); err != nil {
+	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
 

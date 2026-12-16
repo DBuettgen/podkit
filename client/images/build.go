@@ -1,4 +1,4 @@
-package client
+package images
 
 import (
 	"context"
@@ -16,7 +16,7 @@ import (
 	"github.com/dbuettgen/podkit/pkg/jsonstream"
 )
 
-// BuildImage builds an image from a TAR build context.
+// Build builds an image from a TAR build context.
 //
 // The build context is streamed directly to the Podman API.
 // If buildContext implements io.Closer, the HTTP transport may close it.
@@ -25,7 +25,7 @@ import (
 // Read call on the supplied reader.
 //
 // The caller must close the returned stream.
-func (c *Client) BuildImage(
+func (c *Client) Build(
 	ctx context.Context,
 	buildContext io.Reader,
 	opts image.BuildOptions,
@@ -89,7 +89,7 @@ func (c *Client) BuildImage(
 		headers.Set(registryauth.ConfigHeaderName, auth)
 	}
 
-	resp, err := c.doRequest(
+	resp, err := c.backend.DoRequest(
 		ctx,
 		http.MethodPost,
 		"/libpod/build",
@@ -102,7 +102,7 @@ func (c *Client) BuildImage(
 		return nil, err
 	}
 
-	if err := checkResponse(resp); err != nil {
+	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
 

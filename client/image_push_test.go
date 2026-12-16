@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/dbuettgen/podkit/internal/testutil"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -129,7 +130,7 @@ func TestPushImageRequest(t *testing.T) {
 			_, _ = io.WriteString(
 				w,
 				`{"stream":"Copying blob\n"}`+"\n"+
-					`{"manifestdigest":"`+testPushDigest+`"}`,
+					`{"manifestdigest":"`+testutil.PushDigest+`"}`,
 			)
 		},
 	))
@@ -157,7 +158,7 @@ func TestPushImageRequest(t *testing.T) {
 		t.Errorf("unexpected report: %+v", report)
 	}
 
-	assertPushCompletion(t, stream)
+	testutil.AssertPushCompletion(t, stream, testutil.PushDigest)
 }
 
 func TestPushImageOptions(t *testing.T) {
@@ -224,7 +225,7 @@ func TestPushImageOptions(t *testing.T) {
 
 			_, _ = io.WriteString(
 				w,
-				`{"manifestdigest":"`+testPushDigest+`"}`,
+				`{"manifestdigest":"`+testutil.PushDigest+`"}`,
 			)
 		},
 	))
@@ -253,7 +254,7 @@ func TestPushImageOptions(t *testing.T) {
 	}
 	defer stream.Close()
 
-	assertPushCompletion(t, stream)
+	testutil.AssertPushCompletion(t, stream, testutil.PushDigest)
 }
 
 func TestPushImageReferences(t *testing.T) {
@@ -294,7 +295,7 @@ func TestPushImageReferences(t *testing.T) {
 		},
 		{
 			name:        "digest reference",
-			source:      "docker.io/library/busybox@" + testPushDigest,
+			source:      "docker.io/library/busybox@" + testutil.PushDigest,
 			destination: "localhost:5000/test:latest",
 		},
 		{
@@ -329,7 +330,7 @@ func TestPushImageReferences(t *testing.T) {
 
 					_, _ = io.WriteString(
 						w,
-						`{"manifestdigest":"`+testPushDigest+`"}`,
+						`{"manifestdigest":"`+testutil.PushDigest+`"}`,
 					)
 				},
 			))
@@ -348,7 +349,7 @@ func TestPushImageReferences(t *testing.T) {
 			}
 			defer stream.Close()
 
-			assertPushCompletion(t, stream)
+			testutil.AssertPushCompletion(t, stream, testutil.PushDigest)
 		})
 	}
 }
@@ -516,7 +517,7 @@ func TestPushImageIncrementalStreaming(t *testing.T) {
 
 			_, _ = io.WriteString(
 				w,
-				`{"manifestdigest":"`+testPushDigest+`"}`,
+				`{"manifestdigest":"`+testutil.PushDigest+`"}`,
 			)
 		},
 	))
@@ -552,7 +553,7 @@ func TestPushImageIncrementalStreaming(t *testing.T) {
 
 	close(release)
 
-	assertPushCompletion(t, stream)
+	testutil.AssertPushCompletion(t, stream, testutil.PushDigest)
 }
 
 func TestPushImageStreamCancellation(t *testing.T) {
@@ -618,27 +619,4 @@ func newPushTestClient(t *testing.T, host string) *Client {
 	})
 
 	return c
-}
-
-func assertPushCompletion(t *testing.T, stream *PushStream) {
-	t.Helper()
-
-	report, err := stream.Next()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if report.ManifestDigest != testPushDigest {
-		t.Errorf(
-			"digest = %q, want %q",
-			report.ManifestDigest,
-			testPushDigest,
-		)
-	}
-
-	_, err = stream.Next()
-
-	if !errors.Is(err, io.EOF) {
-		t.Fatalf("expected EOF, got %v", err)
-	}
 }

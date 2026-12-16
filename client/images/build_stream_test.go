@@ -1,4 +1,4 @@
-package client
+package images
 
 import (
 	"context"
@@ -7,11 +7,11 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/dbuettgen/podkit/api/types/image"
+	"github.com/dbuettgen/podkit/internal/testutil"
 )
-
-const testBuildImageID = "a45f15fbd1c41c6a7a325e5f8a02c87985f86fda496e6f8010687d28ea597b9a"
 
 func newTestBuildStream(
 	t *testing.T,
@@ -48,14 +48,14 @@ func TestBuildStreamSuccess(t *testing.T) {
 			Stream: "STEP 2/2: RUN echo hello\n",
 		},
 		image.BuildReport{
-			Stream: testBuildImageID + "\n",
+			Stream: testutil.BuildImageID + "\n",
 		},
 	)
 
 	expected := []string{
 		"STEP 1/2: FROM busybox\n",
 		"STEP 2/2: RUN echo hello\n",
-		testBuildImageID + "\n",
+		testutil.BuildImageID + "\n",
 	}
 
 	for i, want := range expected {
@@ -79,7 +79,7 @@ func TestBuildStreamSuccess(t *testing.T) {
 		t.Fatalf("expected EOF, got %v", err)
 	}
 
-	if stream.ImageID() != testBuildImageID {
+	if stream.ImageID() != testutil.BuildImageID {
 		t.Fatalf("unexpected image ID: %q", stream.ImageID())
 	}
 
@@ -92,7 +92,7 @@ func TestBuildStreamSuccess(t *testing.T) {
 func TestBuildStreamQuietSuccess(t *testing.T) {
 	stream := newTestBuildStream(t,
 		image.BuildReport{
-			Stream: testBuildImageID + "\n",
+			Stream: testutil.BuildImageID + "\n",
 		},
 	)
 
@@ -101,7 +101,7 @@ func TestBuildStreamQuietSuccess(t *testing.T) {
 		t.Fatalf("read quiet build report: %v", err)
 	}
 
-	if report.Stream != testBuildImageID+"\n" {
+	if report.Stream != testutil.BuildImageID+"\n" {
 		t.Fatalf("unexpected report: %q", report.Stream)
 	}
 
@@ -114,7 +114,7 @@ func TestBuildStreamQuietSuccess(t *testing.T) {
 		t.Fatalf("expected EOF, got %v", err)
 	}
 
-	if stream.ImageID() != testBuildImageID {
+	if stream.ImageID() != testutil.BuildImageID {
 		t.Fatalf("unexpected image ID: %q", stream.ImageID())
 	}
 }
@@ -233,20 +233,20 @@ func TestBuildStreamIncomplete(t *testing.T) {
 		{
 			name: "embedded image ID",
 			reports: []image.BuildReport{
-				{Stream: "Built " + testBuildImageID + "\n"},
+				{Stream: "Built " + testutil.BuildImageID + "\n"},
 			},
 		},
 		{
 			name: "candidate followed by progress",
 			reports: []image.BuildReport{
-				{Stream: testBuildImageID + "\n"},
+				{Stream: testutil.BuildImageID + "\n"},
 				{Stream: "Build still running\n"},
 			},
 		},
 		{
 			name: "candidate followed by empty report",
 			reports: []image.BuildReport{
-				{Stream: testBuildImageID + "\n"},
+				{Stream: testutil.BuildImageID + "\n"},
 				{},
 			},
 		},
@@ -292,7 +292,7 @@ func TestBuildStreamFakeImageID(t *testing.T) {
 			Stream: "Build continued after fake image ID\n",
 		},
 		image.BuildReport{
-			Stream: testBuildImageID + "\n",
+			Stream: testutil.BuildImageID + "\n",
 		},
 	)
 
@@ -311,7 +311,7 @@ func TestBuildStreamFakeImageID(t *testing.T) {
 		t.Fatalf("expected EOF, got %v", err)
 	}
 
-	if stream.ImageID() != testBuildImageID {
+	if stream.ImageID() != testutil.BuildImageID {
 		t.Fatalf("unexpected image ID: %q", stream.ImageID())
 	}
 }
@@ -396,7 +396,7 @@ func TestBuildStreamMalformedJSON(t *testing.T) {
 }
 
 func TestBuildStreamImageIDThenMalformedJSON(t *testing.T) {
-	body := `{"stream":"` + testBuildImageID + `\n"}` +
+	body := `{"stream":"` + testutil.BuildImageID + `\n"}` +
 		"\n" + `{"stream":`
 
 	stream := newBuildStream(
@@ -445,9 +445,9 @@ func TestBuildStreamImageIDThenReadError(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			body := io.MultiReader(
 				strings.NewReader(
-					`{"stream":"`+testBuildImageID+`\n"}`+"\n",
+					`{"stream":"`+testutil.BuildImageID+`\n"}`+"\n",
 				),
-				buildStreamErrorReader{err: tt.err},
+				iotest.ErrReader(tt.err),
 			)
 
 			stream := newBuildStream(io.NopCloser(body))
@@ -467,14 +467,6 @@ func TestBuildStreamImageIDThenReadError(t *testing.T) {
 			}
 		})
 	}
-}
-
-type buildStreamErrorReader struct {
-	err error
-}
-
-func (r buildStreamErrorReader) Read([]byte) (int, error) {
-	return 0, r.err
 }
 
 type buildStreamTestBody struct {
@@ -525,7 +517,7 @@ func TestIsBuildImageID(t *testing.T) {
 		value string
 		want  bool
 	}{
-		{"valid image ID", testBuildImageID, true},
+		{"valid image ID", testutil.BuildImageID, true},
 		{"all digits", strings.Repeat("1", 64), true},
 		{"lowercase hex", strings.Repeat("f", 64), true},
 		{"empty", "", false},
@@ -533,8 +525,8 @@ func TestIsBuildImageID(t *testing.T) {
 		{"too long", strings.Repeat("a", 65), false},
 		{"uppercase", strings.Repeat("A", 64), false},
 		{"non hexadecimal", strings.Repeat("g", 64), false},
-		{"prefixed", "sha256:" + testBuildImageID, false},
-		{"whitespace", testBuildImageID + "\n", false},
+		{"prefixed", "sha256:" + testutil.BuildImageID, false},
+		{"whitespace", testutil.BuildImageID + "\n", false},
 	}
 
 	for _, tt := range tests {

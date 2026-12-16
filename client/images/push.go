@@ -1,4 +1,4 @@
-package client
+package images
 
 import (
 	"context"
@@ -10,14 +10,15 @@ import (
 	"strings"
 
 	"github.com/dbuettgen/podkit/api/types/image"
+	"github.com/dbuettgen/podkit/internal/apiclient"
 	"github.com/dbuettgen/podkit/internal/query"
 	"github.com/dbuettgen/podkit/internal/registryauth"
 	"github.com/dbuettgen/podkit/pkg/jsonstream"
 )
 
-// PushImage pushes a local image to the specified destination.
+// Push pushes a local image to the specified destination.
 // The caller must consume and close the returned stream.
-func (c *Client) PushImage(
+func (c *Client) Push(
 	ctx context.Context,
 	source string,
 	destination string,
@@ -84,9 +85,9 @@ func (c *Client) PushImage(
 		headers.Set(registryauth.HeaderName, auth)
 	}
 
-	path := "/libpod/images/" + escapePath(source) + "/push"
+	path := "/libpod/images/" + apiclient.EscapePath(source) + "/push"
 
-	resp, err := c.doRequest(
+	resp, err := c.backend.DoRequest(
 		ctx,
 		http.MethodPost,
 		path,
@@ -99,7 +100,7 @@ func (c *Client) PushImage(
 		return nil, err
 	}
 
-	if err := checkResponse(resp); err != nil {
+	if err := c.backend.CheckResponse(resp); err != nil {
 		return nil, err
 	}
 

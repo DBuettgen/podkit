@@ -1,19 +1,18 @@
-package client
+package images
 
 import (
 	"errors"
+	"github.com/dbuettgen/podkit/internal/testutil"
 	"io"
 	"strings"
 	"testing"
 )
 
-const testPushDigest = "sha256:a2937676a863574244c3ff5ce2baea48a1e60a84894d564681bdcccb005ab9f4"
-
 func TestPushStreamSuccess(t *testing.T) {
 	body := strings.Join([]string{
 		`{"stream":"Getting image source signatures\n"}`,
 		`{"stream":"Writing manifest to image destination\n"}`,
-		`{"manifestdigest":"` + testPushDigest + `"}`,
+		`{"manifestdigest":"` + testutil.PushDigest + `"}`,
 	}, "\n")
 
 	stream := newPushStream(
@@ -44,7 +43,7 @@ func TestPushStreamSuccess(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if final.ManifestDigest != testPushDigest {
+	if final.ManifestDigest != testutil.PushDigest {
 		t.Fatalf("unexpected digest: %q", final.ManifestDigest)
 	}
 
@@ -118,7 +117,7 @@ func TestPushStreamEmpty(t *testing.T) {
 
 func TestPushStreamLateError(t *testing.T) {
 	body := strings.Join([]string{
-		`{"manifestdigest":"` + testPushDigest + `"}`,
+		`{"manifestdigest":"` + testutil.PushDigest + `"}`,
 		`{"error":"late push failure"}`,
 	}, "\n")
 
@@ -164,7 +163,7 @@ func TestPushStreamMalformedJSON(t *testing.T) {
 func TestPushStreamUnknownFields(t *testing.T) {
 	body := strings.Join([]string{
 		`{"stream":"Copying blob\n","futureField":true}`,
-		`{"manifestdigest":"` + testPushDigest + `"}`,
+		`{"manifestdigest":"` + testutil.PushDigest + `"}`,
 	}, "\n")
 
 	stream := newPushStream(
@@ -181,7 +180,7 @@ func TestPushStreamUnknownFields(t *testing.T) {
 		t.Errorf("unexpected report: %+v", report)
 	}
 
-	assertPushCompletion(t, stream)
+	testutil.AssertPushCompletion(t, stream, testutil.PushDigest)
 }
 
 func TestPushStreamInvalidReports(t *testing.T) {
@@ -285,7 +284,7 @@ func TestPushStreamRepeatedTerminalError(t *testing.T) {
 }
 
 func TestPushStreamErrorTakesPrecedence(t *testing.T) {
-	body := `{"manifestdigest":"` + testPushDigest +
+	body := `{"manifestdigest":"` + testutil.PushDigest +
 		`","error":"push failed"}`
 
 	stream := newPushStream(

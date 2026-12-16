@@ -15,11 +15,13 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/dbuettgen/podkit/api/types/image"
 	"github.com/dbuettgen/podkit/api/types/registry"
 	"github.com/dbuettgen/podkit/errdefs"
+	"github.com/dbuettgen/podkit/internal/testutil"
 )
 
 func newBuildTestClient(
@@ -84,7 +86,7 @@ func writeBuildTestSuccess(w http.ResponseWriter) {
 	_, _ = fmt.Fprintf(
 		w,
 		"{\"stream\":%q}\n",
-		testBuildImageID+"\n",
+		testutil.BuildImageID+"\n",
 	)
 }
 
@@ -107,7 +109,7 @@ func completeBuildTest(
 		}
 	}
 
-	if stream.ImageID() != testBuildImageID {
+	if stream.ImageID() != testutil.BuildImageID {
 		t.Fatalf("unexpected image ID: %q", stream.ImageID())
 	}
 }
@@ -798,7 +800,7 @@ func TestBuildImageReaderError(t *testing.T) {
 
 	stream, err := cli.BuildImage(
 		context.Background(),
-		buildStreamErrorReader{err: expected},
+		iotest.ErrReader(expected),
 		image.BuildOptions{},
 	)
 
