@@ -1,4 +1,4 @@
-package client
+package images
 
 import (
 	"context"
@@ -6,13 +6,14 @@ import (
 	"net/url"
 
 	"github.com/dbuettgen/podkit/api/types/image"
+	"github.com/dbuettgen/podkit/internal/apiclient"
 	"github.com/dbuettgen/podkit/internal/query"
 )
 
-// RemoveImage removes an image by name or ID using the native Libpod API.
+// Remove removes an image by name or ID using the native Libpod API.
 // Forced removal may also remove containers associated with the image.
 // The returned report may not include every image removed by the server.
-func (c *Client) RemoveImage(
+func (c *Client) Remove(
 	ctx context.Context,
 	name string,
 	opts image.RemoveOptions,
@@ -23,16 +24,16 @@ func (c *Client) RemoveImage(
 	query.SetOptionalBool(q, "ignore", opts.Ignore)
 	query.SetOptionalBool(q, "lookupManifest", opts.LookupManifest)
 
-	path := "/libpod/images/" + escapePath(name)
+	path := "/libpod/images/" + apiclient.EscapePath(name)
 
-	resp, err := c.doJSON(ctx, http.MethodDelete, path, q, nil)
+	resp, err := c.backend.DoJSON(ctx, http.MethodDelete, path, q, nil)
 	if err != nil {
 		return image.RemoveReport{}, err
 	}
 
 	var report image.RemoveReport
 
-	if err := decodeResponse(resp, &report); err != nil {
+	if err := c.backend.DecodeResponse(resp, &report); err != nil {
 		return image.RemoveReport{}, err
 	}
 

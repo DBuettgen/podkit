@@ -1,4 +1,4 @@
-package client
+package images
 
 import (
 	"context"
@@ -6,11 +6,12 @@ import (
 	"net/url"
 
 	"github.com/dbuettgen/podkit/api/types/image"
+	"github.com/dbuettgen/podkit/internal/apiclient"
 	"github.com/dbuettgen/podkit/internal/query"
 )
 
-// ListImages returns locally available images matching the given options.
-func (c *Client) ListImages(
+// List returns locally available images matching the given options.
+func (c *Client) List(
 	ctx context.Context,
 	opts image.ListOptions,
 ) ([]image.Summary, error) {
@@ -22,52 +23,52 @@ func (c *Client) ListImages(
 		return nil, err
 	}
 
-	resp, err := c.get(ctx, "/libpod/images/json", q)
+	resp, err := c.backend.Get(ctx, "/libpod/images/json", q)
 	if err != nil {
 		return nil, err
 	}
 
 	var images []image.Summary
 
-	if err := decodeResponse(resp, &images); err != nil {
+	if err := c.backend.DecodeResponse(resp, &images); err != nil {
 		return nil, err
 	}
 
 	return images, nil
 }
 
-// InspectImage returns detailed metadata for a locally available image.
+// Inspect returns detailed metadata for a locally available image.
 // The image can be identified by name, ID, or digest reference.
-func (c *Client) InspectImage(
+func (c *Client) Inspect(
 	ctx context.Context,
 	name string,
 ) (image.Inspect, error) {
-	path := "/libpod/images/" + escapePath(name) + "/json"
+	path := "/libpod/images/" + apiclient.EscapePath(name) + "/json"
 
-	resp, err := c.get(ctx, path, nil)
+	resp, err := c.backend.Get(ctx, path, nil)
 	if err != nil {
 		return image.Inspect{}, err
 	}
 
 	var result image.Inspect
 
-	if err := decodeResponse(resp, &result); err != nil {
+	if err := c.backend.DecodeResponse(resp, &result); err != nil {
 		return image.Inspect{}, err
 	}
 
 	return result, nil
 }
 
-// ImageExists reports whether an image is available in local storage.
+// Exists reports whether an image is available in local storage.
 // The image can be identified by name, ID, or digest reference.
 // A missing image is not considered an error.
-func (c *Client) ImageExists(
+func (c *Client) Exists(
 	ctx context.Context,
 	name string,
 ) (bool, error) {
-	path := "/libpod/images/" + escapePath(name) + "/exists"
+	path := "/libpod/images/" + apiclient.EscapePath(name) + "/exists"
 
-	resp, err := c.get(ctx, path, nil)
+	resp, err := c.backend.Get(ctx, path, nil)
 	if err != nil {
 		return false, err
 	}
@@ -77,7 +78,7 @@ func (c *Client) ImageExists(
 		return false, nil
 	}
 
-	if err := closeResponse(resp); err != nil {
+	if err := c.backend.CloseResponse(resp); err != nil {
 		return false, err
 	}
 
