@@ -1,4 +1,4 @@
-package client
+package images_test
 
 import (
 	"context"
@@ -17,6 +17,8 @@ import (
 	"github.com/dbuettgen/podkit/api/types/image"
 	"github.com/dbuettgen/podkit/api/types/registry"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestPullImage(t *testing.T) {
@@ -67,9 +69,9 @@ func TestPullImage(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(
-		WithHost(server.URL),
-		WithVersion("5.0.0"),
+	c, err := client.New(
+		client.WithHost(server.URL),
+		client.WithVersion("5.0.0"),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -174,7 +176,7 @@ func TestPullImageOptions(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -230,7 +232,7 @@ func TestPullImageReferences(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -298,7 +300,7 @@ func TestPullImageAPIErrors(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -351,7 +353,7 @@ func TestPullImageInvalidOptions(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -385,7 +387,7 @@ func TestPullImageCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -431,7 +433,7 @@ func TestPullImageStreaming(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -491,7 +493,7 @@ func TestPullImageStreamCancellation(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}

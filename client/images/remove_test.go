@@ -1,4 +1,4 @@
-package client
+package images_test
 
 import (
 	"context"
@@ -14,6 +14,8 @@ import (
 
 	"github.com/dbuettgen/podkit/api/types/image"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestRemoveImage(t *testing.T) {
@@ -138,9 +140,9 @@ func TestRemoveImage(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("5.0.0"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("5.0.0"),
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -250,9 +252,9 @@ func TestRemoveImageReferences(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(
-				WithHost(server.URL),
-				WithVersion("6.2.1"),
+			c, err := client.New(
+				client.WithHost(server.URL),
+				client.WithVersion("6.2.1"),
 			)
 			if err != nil {
 				t.Fatal(err)
@@ -341,7 +343,7 @@ func TestRemoveImageReports(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -415,7 +417,7 @@ func TestRemoveImageAPIErrors(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -431,7 +433,7 @@ func TestRemoveImageAPIErrors(t *testing.T) {
 				t.Errorf("unexpected error: %v", err)
 			}
 
-			var apiErr *APIError
+			var apiErr *client.APIError
 
 			if !errors.As(err, &apiErr) {
 				t.Fatalf("expected APIError, got %T", err)
@@ -482,7 +484,7 @@ func TestRemoveImageInvalidJSON(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -513,7 +515,7 @@ func TestRemoveImageCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -547,7 +549,7 @@ func TestRemoveImageTransportError(t *testing.T) {
 	host := server.URL
 	server.Close()
 
-	c, err := New(WithHost(host))
+	c, err := client.New(client.WithHost(host))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -563,7 +565,7 @@ func TestRemoveImageTransportError(t *testing.T) {
 		t.Fatal("expected transport error")
 	}
 
-	var apiErr *APIError
+	var apiErr *client.APIError
 
 	if errors.As(err, &apiErr) {
 		t.Error("transport error must not be an APIError")

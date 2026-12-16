@@ -1,4 +1,4 @@
-package client
+package images_test
 
 import (
 	"context"
@@ -15,6 +15,8 @@ import (
 
 	"github.com/dbuettgen/podkit/api/types/image"
 	"github.com/dbuettgen/podkit/api/types/registry"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestPushImageInvalidArguments(t *testing.T) {
@@ -54,7 +56,7 @@ func TestPushImageInvalidArguments(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			c := &Client{}
+			c := &client.Client{}
 
 			stream, err := c.PushImage(
 				context.Background(),
@@ -399,7 +401,7 @@ func TestPushImageHTTPErrors(t *testing.T) {
 				t.Fatal("expected nil stream")
 			}
 
-			var apiErr *APIError
+			var apiErr *client.APIError
 
 			if !errors.As(err, &apiErr) {
 				t.Fatalf("expected APIError, got %v", err)
@@ -449,7 +451,7 @@ func TestPushImageStreamError(t *testing.T) {
 
 	report, err := stream.Next()
 
-	var pushErr *PushError
+	var pushErr *client.PushError
 
 	if !errors.As(err, &pushErr) {
 		t.Fatalf("expected PushError, got %v", err)
@@ -459,7 +461,7 @@ func TestPushImageStreamError(t *testing.T) {
 		t.Errorf("unexpected report: %+v", report)
 	}
 
-	var apiErr *APIError
+	var apiErr *client.APIError
 
 	if errors.As(err, &apiErr) {
 		t.Error("stream error must not be an HTTP API error")
@@ -603,12 +605,12 @@ func TestPushImageStreamCancellation(t *testing.T) {
 	}
 }
 
-func newPushTestClient(t *testing.T, host string) *Client {
+func newPushTestClient(t *testing.T, host string) *client.Client {
 	t.Helper()
 
-	c, err := New(
-		WithHost(host),
-		WithVersion("6.2.1"),
+	c, err := client.New(
+		client.WithHost(host),
+		client.WithVersion("6.2.1"),
 	)
 	if err != nil {
 		t.Fatal(err)

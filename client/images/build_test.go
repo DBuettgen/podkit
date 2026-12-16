@@ -1,4 +1,4 @@
-package client
+package images_test
 
 import (
 	"archive/tar"
@@ -22,20 +22,22 @@ import (
 	"github.com/dbuettgen/podkit/api/types/registry"
 	"github.com/dbuettgen/podkit/errdefs"
 	"github.com/dbuettgen/podkit/internal/testutil"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func newBuildTestClient(
 	t *testing.T,
 	handler http.HandlerFunc,
-) *Client {
+) *client.Client {
 	t.Helper()
 
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
 
-	cli, err := New(
-		WithHost(server.URL),
-		WithVersion("6.2.1"),
+	cli, err := client.New(
+		client.WithHost(server.URL),
+		client.WithVersion("6.2.1"),
 	)
 	if err != nil {
 		t.Fatalf("create client: %v", err)
@@ -92,7 +94,7 @@ func writeBuildTestSuccess(w http.ResponseWriter) {
 
 func completeBuildTest(
 	t *testing.T,
-	stream *BuildStream,
+	stream *client.BuildStream,
 ) {
 	t.Helper()
 	defer stream.Close()
@@ -679,7 +681,7 @@ func TestBuildImageStreamError(t *testing.T) {
 
 	_, err = stream.Next()
 
-	var buildErr *BuildError
+	var buildErr *client.BuildError
 
 	if !errors.As(err, &buildErr) {
 		t.Fatalf("expected BuildError, got %v", err)

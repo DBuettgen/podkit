@@ -1,4 +1,4 @@
-package client
+package images_test
 
 import (
 	"context"
@@ -14,6 +14,8 @@ import (
 	"github.com/dbuettgen/podkit/api/types/filters"
 	"github.com/dbuettgen/podkit/api/types/image"
 	"github.com/dbuettgen/podkit/errdefs"
+
+	"github.com/dbuettgen/podkit/client"
 )
 
 func TestListImages(t *testing.T) {
@@ -84,9 +86,9 @@ func TestListImages(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(
-		WithHost(server.URL),
-		WithVersion("5.0.0"),
+	c, err := client.New(
+		client.WithHost(server.URL),
+		client.WithVersion("5.0.0"),
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -299,7 +301,7 @@ func TestListImagesOptions(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -345,7 +347,7 @@ func TestListImagesPreservesImages(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -407,7 +409,7 @@ func TestListImagesEmpty(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -479,7 +481,7 @@ func TestListImagesAPIErrors(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -519,7 +521,7 @@ func TestListImagesInvalidJSON(t *testing.T) {
 			))
 			defer server.Close()
 
-			c, err := New(WithHost(server.URL))
+			c, err := client.New(client.WithHost(server.URL))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -549,7 +551,7 @@ func TestListImagesCanceled(t *testing.T) {
 	))
 	defer server.Close()
 
-	c, err := New(WithHost(server.URL))
+	c, err := client.New(client.WithHost(server.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
