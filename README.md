@@ -6,29 +6,60 @@
 
 A native Go SDK for the Podman Libpod API.
 
-Podkit provides an idiomatic Go client for interacting with Podman through its native REST API, without relying on the Podman CLI or the Docker compatibility layer.
+Podkit provides an idiomatic, typed Go client for interacting with Podman through its native REST API, without relying on the Podman CLI or the Docker compatibility API.
 
 ## Overview
 
-Podkit originated from [Tidefly](https://github.com/tidefly-oss/tidefly-plane) and is being developed as an independent, general-purpose SDK for applications that integrate with Podman.
+Podkit originated from [Tidefly](https://github.com/tidefly-oss/tidefly-plane) and is being developed as an independent, general-purpose SDK for applications integrating with Podman.
 
-The project focuses on a clean public API, predictable behavior, minimal dependencies, and testability.
+The long-term goal is comprehensive coverage of the native Libpod API, complemented by higher-level workload management and Compose support.
 
 ## Features
 
 - Native Libpod REST API client
 - Automatic rootless and rootful socket discovery on Linux
 - Unix socket and HTTP(S) transports
-- Automatic API version negotiation
-- API version parsing and validation
+- API version negotiation and validation
 - Context-aware HTTP requests
 - Structured API errors and error classification
+- Typed request options and response models
 - Custom HTTP client support
-- No external dependencies
+- Streaming response processing
+- Multiplexed stream decoding
+- Registry authentication
+- No external Go module dependencies
+
+## API Coverage
+
+| API area | Implemented capabilities | Status |
+| --- | --- | --- |
+| Core | Connection, ping, transports, API versions, error handling | Available |
+| Containers | Create, list, inspect, exists, lifecycle, update, logs, stats, diff, top, export, healthchecks | Partial |
+| Images | List, inspect, exists, pull, push, build, remove | Partial |
+| Registry | Authentication and authenticated image transfers | Available |
+| Pods | Pod lifecycle and management | Planned |
+| Networks | Network lifecycle and container connectivity | Planned |
+| Volumes | Volume lifecycle and management | Planned |
+| Exec and attach | Interactive execution and terminal streams | Planned |
+| Secrets | Secret management | Planned |
+| Manifests | Dedicated manifest management | Planned |
+| System | Events, storage management and maintenance | Partial |
+| SSH | Remote transport | Planned |
+| Compose | Provider integration and native orchestration | Planned |
+
+API families marked as partial already contain implemented functionality but do not yet provide complete endpoint coverage.
+
+See [ROADMAP.md](ROADMAP.md) for the complete development roadmap.
 
 ## Project Status
 
-Podkit is under active development and has not yet reached its first stable release. Public APIs may change before v1.0.0.
+Podkit is under active development and has not yet reached its first stable release.
+
+Public APIs may change before v1.0.0.
+
+Implemented operations are covered by unit tests, HTTP contract tests and selected live integration tests.
+
+Compatibility is established for tested operations and environments rather than assumed across all Podman versions.
 
 ## Installation
 
@@ -36,9 +67,11 @@ Podkit is under active development and has not yet reached its first stable rele
 go get github.com/dbuettgen/podkit@main
 ```
 
+Use the Go version declared in [go.mod](go.mod).
+
 ## Quick Start
 
-Start the rootless Podman API service:
+Enable the rootless Podman API socket on a systemd-based Linux host:
 
 ```sh
 systemctl --user enable --now podman.socket
@@ -74,8 +107,7 @@ func main() {
     }
     defer cli.Close()
 
-    ping, err := cli.Ping(ctx)
-    if err != nil {
+    if _, err := cli.Ping(ctx); err != nil {
         log.Fatal(err)
     }
 
@@ -85,8 +117,7 @@ func main() {
 
     fmt.Println("Connected to Podman")
     fmt.Println("Host:", cli.Host())
-    fmt.Println("API version:", ping.LibpodAPIVersion)
-    fmt.Println("Client version:", cli.ClientVersion())
+    fmt.Println("API version:", cli.ClientVersion())
 }
 ```
 
@@ -110,24 +141,113 @@ cli, err := client.New(
 )
 ```
 
+Treat access to the Podman API socket as privileged access to the corresponding Podman environment.
+
+Use trusted endpoints and appropriate transport security.
+
+## Examples
+
+The [examples](examples/) directory contains executable examples for container management and native image operations.
+
+### Core
+
+| Example | Description |
+| --- | --- |
+| [quickstart](examples/quickstart/) | Connect to Podman |
+
+### Containers
+
+| Example | Description |
+| --- | --- |
+| [containers](examples/containers/) | List containers |
+| [create](examples/create/) | Create a container |
+| [control](examples/control/) | Control containers |
+| [lifecycle](examples/lifecycle/) | Manage container lifecycle |
+| [manage](examples/manage/) | Manage containers |
+| [inspect](examples/inspect/) | Inspect containers |
+| [exists](examples/exists/) | Check container existence |
+| [update](examples/update/) | Update containers |
+| [logs](examples/logs/) | Read container logs |
+| [stats](examples/stats/) | Read container statistics |
+| [top](examples/top/) | Inspect container processes |
+| [diff](examples/diff/) | Inspect filesystem changes |
+| [export](examples/export/) | Export container filesystems |
+| [healthcheck](examples/healthcheck/) | Execute healthchecks |
+
+### Images
+
+| Example | Description |
+| --- | --- |
+| [images](examples/images/) | List images |
+| [image-exists](examples/image-exists/) | Check image existence |
+| [image-inspect](examples/image-inspect/) | Inspect an image |
+| [image-pull](examples/image-pull/) | Pull an image |
+| [image-push](examples/image-push/) | Push an image |
+| [image-build](examples/image-build/) | Build an image |
+| [image-remove](examples/image-remove/) | Remove an image |
+
+## Testing
+
+Podkit uses multiple layers of testing:
+
+- Unit tests
+- HTTP contract tests
+- JSON serialization tests
+- Transport tests
+- Response lifecycle tests
+- Race detection
+- Live Podman integration tests
+
+Live integration coverage includes:
+
+- Authenticated registry push and pull
+- Native image build, push and pull round trips
+- Native image removal
+- Missing-image error handling
+- Multi-tag image removal
+- Container dependency conflicts
+- Forced removal
+- Empty local manifest list removal
+- Resource inventory preservation
+
+Integration documentation:
+
+- [Registry integration tests](integration/registry/README.md)
+- [Image integration tests](integration/image/README.md)
+
+Integration tools and container fixtures are development infrastructure, not SDK runtime dependencies.
+
+Run live integration tests only against an appropriate local Podman environment and follow the documented safety requirements.
+
 ## Roadmap
 
-- [x] Core HTTP client
+Podkit aims to provide comprehensive native Libpod API coverage.
+
+- [x] Core SDK infrastructure
 - [x] Transport configuration
 - [x] Structured error handling
 - [x] API version negotiation
-- [x] API version validation
 - [x] Automatic socket discovery
-- [ ] Container API
-- [ ] Image API
-- [ ] Pod API
-- [ ] Network API
+- [x] Initial container API coverage
+- [x] Initial image API coverage
+- [x] Registry authentication
+- [x] Native image pull, push, build and removal
+- [x] Initial live integration tests
+- [ ] Complete container API
+- [ ] Complete image API
 - [ ] Volume API
+- [ ] Network API
+- [ ] Pod API
+- [ ] Secrets and manifest management
 - [ ] Exec and attach
-- [ ] Streaming and events
+- [ ] System events and maintenance
 - [ ] SSH transport
-- [ ] Integration tests
-- [ ] Initial release
+- [ ] High-level workload management
+- [ ] podman-compose interoperability
+- [ ] Native Compose orchestration
+- [ ] Stable SDK release
+
+See [ROADMAP.md](ROADMAP.md) for detailed milestones and acceptance criteria.
 
 ## Development
 
@@ -142,7 +262,7 @@ go test -race -cover ./...
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome.
+Contributions, bug reports and feature requests are welcome.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
 
