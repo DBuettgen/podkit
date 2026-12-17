@@ -199,7 +199,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	before, err := cli.InspectContainer(ctx, id)
+	before, err := cli.Containers().Inspect(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -207,13 +207,13 @@ func run() error {
 	fmt.Println("Before update:")
 	printResources(before)
 
-	if err := cli.UpdateContainer(ctx, id, opts); err != nil {
+	if err := cli.Containers().Update(ctx, id, opts); err != nil {
 		return err
 	}
 
 	fmt.Printf("\nContainer %s updated successfully\n", id)
 
-	after, err := cli.InspectContainer(ctx, id)
+	after, err := cli.Containers().Inspect(ctx, id)
 	if err != nil {
 		return err
 	}

@@ -62,7 +62,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	stats, err := cli.ContainerStats(
+	stats, err := cli.Containers().Stats(
 		ctx,
 		container.StatsOptions{
 			Containers: flags.Args(),

@@ -32,7 +32,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	result, err := cli.CreateContainer(
+	result, err := cli.Containers().Create(
 		ctx,
 		container.CreateSpec{
 			Name:  "podkit-created",

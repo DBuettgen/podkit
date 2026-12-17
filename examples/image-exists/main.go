@@ -48,7 +48,7 @@ func run() int {
 	}
 	defer cli.Close()
 
-	exists, err := cli.ImageExists(ctx, reference)
+	exists, err := cli.Images().Exists(ctx, reference)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 125

@@ -50,7 +50,7 @@ func run() int {
 
 	started := time.Now()
 
-	result, err := cli.ContainerHealthCheck(ctx, id)
+	result, err := cli.Containers().HealthCheck(ctx, id)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 125

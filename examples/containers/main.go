@@ -35,7 +35,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	containers, err := cli.ListContainers(
+	containers, err := cli.Containers().List(
 		ctx,
 		container.ListOptions{
 			All: true,

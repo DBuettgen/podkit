@@ -42,7 +42,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	changes, err := cli.ContainerDiff(ctx, id)
+	changes, err := cli.Containers().Diff(ctx, id)
 	if err != nil {
 		return err
 	}

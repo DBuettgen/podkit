@@ -64,7 +64,7 @@ func run() error {
 	}
 	defer cli.Close()
 
-	result, err := cli.InspectImage(ctx, reference)
+	result, err := cli.Images().Inspect(ctx, reference)
 	if err != nil {
 		return err
 	}

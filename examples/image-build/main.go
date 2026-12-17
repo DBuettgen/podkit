@@ -209,7 +209,7 @@ func run() int {
 	fmt.Fprintf(os.Stderr, "Host: %s\n", cli.Host())
 	fmt.Fprintf(os.Stderr, "Context: %s\n", flag.Arg(0))
 
-	stream, err := cli.BuildImage(ctx, buildContext, opts)
+	stream, err := cli.Images().Build(ctx, buildContext, opts)
 	if err != nil {
 		return reportError(err)
 	}

@@ -44,17 +44,17 @@ func run() error {
 
 	switch action {
 	case "start":
-		err = cli.StartContainer(ctx, id)
+		err = cli.Containers().Start(ctx, id)
 
 	case "stop":
-		err = cli.StopContainer(
+		err = cli.Containers().Stop(
 			ctx,
 			id,
 			container.StopOptions{},
 		)
 
 	case "restart":
-		err = cli.RestartContainer(
+		err = cli.Containers().Restart(
 			ctx,
 			id,
 			container.RestartOptions{},
@@ -70,7 +70,7 @@ func run() error {
 
 	fmt.Printf("Container %s: %s successful\n", id, action)
 
-	info, err := cli.InspectContainer(ctx, id)
+	info, err := cli.Containers().Inspect(ctx, id)
 	if err != nil {
 		return fmt.Errorf("inspect after %s: %w", action, err)
 	}

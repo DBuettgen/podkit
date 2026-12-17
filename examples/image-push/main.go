@@ -171,7 +171,7 @@ func run() int {
 
 	start := time.Now()
 
-	stream, err := cli.PushImage(
+	stream, err := cli.Images().Push(
 		ctx,
 		source,
 		destination,

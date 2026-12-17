@@ -117,7 +117,7 @@ func run() int {
 	fmt.Fprintf(os.Stderr, "Host: %s\n", cli.Host())
 	fmt.Fprintf(os.Stderr, "Pulling: %s\n", reference)
 
-	stream, err := cli.PullImage(ctx, reference, opts)
+	stream, err := cli.Images().Pull(ctx, reference, opts)
 	if err != nil {
 		return reportError(err)
 	}
