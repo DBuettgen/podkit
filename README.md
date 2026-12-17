@@ -231,7 +231,7 @@ Podkit aims to provide comprehensive native Libpod API coverage.
 - [x] Initial container API coverage
 - [x] Initial image API coverage
 - [x] Registry authentication
-- [x] Native image pull, push, build, removal, tagging, untagging, save and load
+- [x] Native image pull, push, build, removal, tagging, untagging, save, load and pruning
 - [x] Initial live integration tests
 - [ ] Complete container API
 - [ ] Complete image API

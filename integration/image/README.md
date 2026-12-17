@@ -281,3 +281,33 @@ Runtime execution and cross-format manifest digest equality
 are outside the scope of this roundtrip.
 
 Validated against Podman 6.2.1.
+
+## Native Image Prune Roundtrip
+
+Run from the repository root:
+
+    bash integration/image/prune-roundtrip.sh
+
+The roundtrip creates a dedicated Podman storage environment
+with a VFS driver and a separate Unix API socket.
+
+It verifies:
+
+- Filtered dangling-image pruning
+- Filtered pruning of unused tagged images
+- Unfiltered pruning within isolated storage
+- Exact removed image identities
+- Preservation of container-dependent images
+- Restoration of the isolated resource inventory
+- Preservation of the original Podman resource inventory
+
+The isolated storage identity is verified before every
+prune request. The API service is stopped after execution.
+
+Diagnostic workspaces are retained for inspection.
+
+External-container and persistent build-cache options are
+covered by HTTP contract tests, but not by live fixtures
+in this roundtrip.
+
+Validated against Podman 6.2.1.

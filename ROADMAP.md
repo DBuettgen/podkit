@@ -122,7 +122,7 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [ ] Image import
 - [ ] Image filesystem changes where supported
 - [ ] Image mounting and unmounting where supported
-- [ ] Image pruning
+- [x] Image pruning
 - [ ] Dedicated manifest list and image index management
 - [ ] Multi-architecture workflows
 - [ ] Registry authentication compatibility tests
