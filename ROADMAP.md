@@ -65,6 +65,9 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [x] Container inspection
 - [x] Container existence checks
 - [x] Container lifecycle management
+- [x] Container wait and exit-status handling
+- [x] Container rename
+- [x] Container removal
 - [x] Container updates
 - [x] Container logs
 - [x] Container statistics
@@ -77,8 +80,6 @@ The remaining endpoint lists are development targets. Audit them against the exi
 
 - [ ] Audit existing lifecycle and control endpoint coverage
 - [ ] Complete remaining lifecycle operations
-- [ ] Container wait and exit-status handling
-- [ ] Container rename
 - [ ] Container archive operations
 - [ ] Container filesystem copy operations
 - [ ] Exec session creation
@@ -107,27 +108,50 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [x] Native image push
 - [x] Native image build
 - [x] Native image removal
+- [x] Image tagging
+- [x] Image untagging
+- [x] Image save and archive export
+- [x] Multi-image archive export
+- [x] Image load
+- [x] Image pruning
+
+### Integration Coverage
+
 - [x] Authenticated push and pull integration tests
 - [x] Native build round-trip integration tests
 - [x] Native image removal integration tests
+- [x] Image tagging and untagging round-trip tests
+- [x] Image save and load round-trip tests
+- [x] Isolated image pruning integration tests
+- [ ] Extended registry authentication compatibility tests
+- [ ] External-container pruning integration tests
+- [ ] Persistent build-cache pruning integration tests
 
-### Remaining Coverage
+### Remaining Native Operations
 
-- [x] Image tagging
-- [x] Image untagging
 - [ ] Image history
 - [ ] Image search
-- [x] Image save and archive export
-- [x] Image load
 - [ ] Image import
-- [ ] Image filesystem changes where supported
-- [ ] Image mounting and unmounting where supported
-- [x] Image pruning
-- [ ] Dedicated manifest list and image index management
-- [ ] Multi-architecture workflows
-- [ ] Registry authentication compatibility tests
+- [ ] Image filesystem changes
+- [ ] Image dependency tree
+- [ ] Image name resolution
+- [ ] Batch image removal
+- [ ] Server-side image loading
+- [ ] Server-side build contexts
+- [ ] Image SCP where supported
+- [ ] Audit image mounting and unmounting API availability
+
+### Advanced Coverage
+
+- [ ] Audit native image endpoints and supported API versions
+- [ ] Audit image build option coverage
+- [ ] Audit image pull and push option coverage
+- [ ] Extended image inspection options
 - [ ] Complete image API contract coverage
 - [ ] Complete image API integration coverage
+
+Manifest lists, OCI image indexes and multi-architecture
+workflows are tracked under Milestone 7.
 
 ## Milestone 4 — Volume API
 
@@ -227,6 +251,8 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [ ] Kubernetes YAML deployment operations where exposed
 - [ ] Kubernetes YAML generation where exposed
 - [ ] Artifact management where exposed
+- [ ] Quadlet operations where exposed
+- [ ] Systemd unit generation where exposed
 - [ ] Remaining supported native Libpod endpoints
 
 ## Milestone 8 — Remote Connectivity and Reliability
@@ -255,7 +281,8 @@ The remaining endpoint lists are development targets. Audit them against the exi
 
 ### Compatibility
 
-- [ ] Rootless integration environments
+- [x] Local rootless integration validation against Podman 6.2.1
+- [ ] Extended rootless integration environments
 - [ ] Rootful integration environments
 - [ ] Remote Podman integration environments
 - [ ] Supported Podman version compatibility matrix
