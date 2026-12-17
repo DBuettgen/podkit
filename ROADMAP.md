@@ -114,7 +114,7 @@ The remaining endpoint lists are development targets. Audit them against the exi
 ### Remaining Coverage
 
 - [x] Image tagging
-- [ ] Image untagging
+- [x] Image untagging
 - [ ] Image history
 - [ ] Image search
 - [ ] Image save and export

@@ -223,3 +223,30 @@ They are not runtime dependencies of the Podkit SDK.
 - [Podkit README](../../README.md)
 - [Podkit Roadmap](../../ROADMAP.md)
 - [Registry Integration Tests](../registry/README.md)
+
+## Image Tagging and Untagging Roundtrip
+
+Run the combined native integration test:
+
+    bash integration/image/tag-roundtrip.sh
+
+Preserve diagnostic evidence:
+
+    PODKIT_KEEP_EVIDENCE=1 bash integration/image/tag-roundtrip.sh
+
+The roundtrip validates:
+
+- Tagging by image name and ID
+- Default tag selection
+- Missing-image error responses
+- Explicit tag removal
+- Default tag removal
+- Explicit removal of all tags
+- Preservation of the untagged image
+- Preservation of unrelated image metadata
+- Restoration of the original image inventory
+
+The test uses a uniquely named scratch image with ownership labels.
+It does not perform forced removal or global pruning.
+
+Validated against Podman 6.2.1.
