@@ -114,6 +114,7 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [x] Multi-image archive export
 - [x] Image load
 - [x] Image pruning
+- [x] Image history
 
 ### Integration Coverage
 
@@ -123,13 +124,13 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [x] Image tagging and untagging round-trip tests
 - [x] Image save and load round-trip tests
 - [x] Isolated image pruning integration tests
+- [x] Native image history integration tests
 - [ ] Extended registry authentication compatibility tests
 - [ ] External-container pruning integration tests
 - [ ] Persistent build-cache pruning integration tests
 
 ### Remaining Native Operations
 
-- [ ] Image history
 - [ ] Image search
 - [ ] Image import
 - [ ] Image filesystem changes

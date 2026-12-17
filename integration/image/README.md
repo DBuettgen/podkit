@@ -311,3 +311,24 @@ covered by HTTP contract tests, but not by live fixtures
 in this roundtrip.
 
 Validated against Podman 6.2.1.
+
+## Native Image History Verification
+
+Requires locally available BusyBox 1.37 and Nginx Alpine images.
+
+Run from the repository root:
+
+    bash integration/image/history-verify.sh
+
+The integration test verifies:
+
+- Single-entry and multi-entry image histories
+- Equality between native REST responses and SDK responses
+- Image name and ID lookup equivalence
+- HTTP 404 handling
+- Preservation of the original image inventory
+
+The test performs read-only operations and does not download,
+create or remove images.
+
+Validated against Podman 6.2.1.
