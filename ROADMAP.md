@@ -117,7 +117,7 @@ The remaining endpoint lists are development targets. Audit them against the exi
 - [x] Image untagging
 - [ ] Image history
 - [ ] Image search
-- [ ] Image save and export
+- [x] Image save and archive export
 - [ ] Image load
 - [ ] Image import
 - [ ] Image filesystem changes where supported
