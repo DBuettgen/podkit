@@ -250,3 +250,34 @@ The test uses a uniquely named scratch image with ownership labels.
 It does not perform forced removal or global pruning.
 
 Validated against Podman 6.2.1.
+
+## Image Save/Load Roundtrip
+
+Run the native archive integration test:
+
+    bash integration/image/save-load-roundtrip.sh
+
+Preserve diagnostic evidence:
+
+    PODKIT_KEEP_EVIDENCE=1 bash integration/image/save-load-roundtrip.sh
+
+The roundtrip validates:
+
+- OCI archive export and restoration
+- Docker archive export and restoration through standard input
+- Multi-image archive export and restoration
+- Original image IDs
+- Image configuration and labels
+- Repository tags
+- Root filesystem layer identity
+- Rejection of invalid archives
+- Preservation of unrelated image metadata
+- Restoration of the original image inventory
+
+The test creates uniquely named scratch images.
+It does not delete existing user images or perform global pruning.
+
+Runtime execution and cross-format manifest digest equality
+are outside the scope of this roundtrip.
+
+Validated against Podman 6.2.1.
